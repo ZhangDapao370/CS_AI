@@ -19,13 +19,13 @@ def create_dataset_yaml():
     data_root = Path("data/labeled").absolute()
     yaml_path = data_root / "dataset.yaml"
 
-    # 创建配置
+    # 创建配置（从config.py读取）
     dataset_config = {
         'path': str(data_root),
         'train': 'images',  # 训练图片目录
         'val': 'images',    # 验证图片目录（首次训练用相同数据）
-        'names': {0: 'enemy'},  # 类别名称
-        'nc': 1,  # 类别数量
+        'names': {i: name for i, name in enumerate(DATASET_CONFIG['names'])},  # 类别名称
+        'nc': DATASET_CONFIG['nc'],  # 类别数量
     }
 
     # 保存YAML文件

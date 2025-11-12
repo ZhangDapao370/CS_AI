@@ -91,7 +91,8 @@ def detect_video(video_path, model_path=None, save_result=True, show_preview=Tru
         print()
 
     # 统计信息
-    total_detections = 0
+    total_enemy = 0
+    total_teammate = 0
     frames_with_detections = 0
     frame_idx = 0
     start_time = time.time()
@@ -110,17 +111,26 @@ def detect_video(video_path, model_path=None, save_result=True, show_preview=Tru
             # 检测
             results = model(frame, verbose=False)[0]
 
-            # 统计
-            num_detections = len(results.boxes)
-            if num_detections > 0:
-                total_detections += num_detections
+            # 统计各类别
+            enemy_count = 0
+            teammate_count = 0
+            for box in results.boxes:
+                class_id = int(box.cls[0])
+                if class_id == 0:
+                    enemy_count += 1
+                    total_enemy += 1
+                elif class_id == 1:
+                    teammate_count += 1
+                    total_teammate += 1
+
+            if enemy_count > 0 or teammate_count > 0:
                 frames_with_detections += 1
 
             # 绘制结果
             annotated = results.plot()
 
             # 添加信息
-            info_text = f"Frame: {frame_idx}/{total_frames} | Enemies: {num_detections}"
+            info_text = f"Frame: {frame_idx}/{total_frames} | Enemy: {enemy_count} | Teammate: {teammate_count}"
             cv2.putText(annotated, info_text, (10, 30),
                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
 
@@ -150,7 +160,7 @@ def detect_video(video_path, model_path=None, save_result=True, show_preview=Tru
                 fps_actual = frame_idx / elapsed if elapsed > 0 else 0
                 print(f"进度: {progress:.1f}% ({frame_idx}/{total_frames}) | "
                       f"检测FPS: {fps_actual:.1f} | "
-                      f"当前帧敌人数: {num_detections}", end='\r')
+                      f"Enemy: {enemy_count} | Teammate: {teammate_count}", end='\r')
 
     except KeyboardInterrupt:
         print("\n检测到Ctrl+C，正在退出...")
@@ -169,10 +179,12 @@ def detect_video(video_path, model_path=None, save_result=True, show_preview=Tru
         print("检测完成")
         print("=" * 60)
         print(f"处理帧数: {frame_idx}/{total_frames}")
-        print(f"检测到的敌人总数: {total_detections}")
-        print(f"包含敌人的帧数: {frames_with_detections}")
+        print(f"检测到的敌人总数: {total_enemy}")
+        print(f"检测到的队友总数: {total_teammate}")
+        print(f"包含检测的帧数: {frames_with_detections}")
         if frames_with_detections > 0:
-            print(f"平均每帧敌人数: {total_detections/frames_with_detections:.1f}")
+            print(f"平均每帧敌人数: {total_enemy/frames_with_detections:.1f}")
+            print(f"平均每帧队友数: {total_teammate/frames_with_detections:.1f}")
         print(f"处理时间: {elapsed:.1f} 秒")
         print(f"处理速度: {frame_idx/elapsed:.1f} FPS")
 

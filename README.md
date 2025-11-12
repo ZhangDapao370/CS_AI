@@ -84,9 +84,12 @@ labelme
 **配置labelme**：
 1. `File` → `Open Dir` → 选择 `data/raw_screenshots/bright` 或 `dark`
 2. labelme会自动在图片同目录保存JSON文件
-3. 开始标注（快捷键 `Ctrl+R` 创建框，`D` 下一张，输入标签`enemy`）
+3. 开始标注（快捷键 `Ctrl+R` 创建框，`D` 下一张）
+4. 输入标签：
+   - 敌人：`enemy`
+   - 队友：`teammate`
 
-**目标**：标注 50-100 张最清晰的图片
+**目标**：标注 50-100 张最清晰的图片（尽量包含敌人和队友）
 
 **详细标注指南**：查看 [LABELING_GUIDE.md](LABELING_GUIDE.md)
 
@@ -257,7 +260,7 @@ results[0].show()
 1. **瞄准控制模块** - 将检测结果转换为鼠标移动
 2. **轨迹平滑** - 贝塞尔曲线模拟人类移动
 3. **性能优化** - TensorRT加速推理
-4. **多类别检测** - 区分敌人/队友/装备
+4. **更细粒度检测** - 检测头部、身体部位（已支持双类别：enemy/teammate）
 
 ---
 

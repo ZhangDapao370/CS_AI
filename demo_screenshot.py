@@ -61,16 +61,32 @@ def detect_image(image_path, model_path=None, save_result=True):
     boxes = results.boxes
     num_detections = len(boxes)
 
+    # 统计各类别数量
+    class_names = ['enemy', 'teammate']
+    enemy_count = 0
+    teammate_count = 0
+
+    for box in boxes:
+        class_id = int(box.cls[0])
+        if class_id == 0:
+            enemy_count += 1
+        elif class_id == 1:
+            teammate_count += 1
+
     print(f"\n检测结果:")
-    print(f"  检测到 {num_detections} 个敌人")
+    print(f"  检测到 {enemy_count} 个敌人")
+    print(f"  检测到 {teammate_count} 个队友")
 
     if num_detections > 0:
         print(f"\n详细信息:")
         for i, box in enumerate(boxes):
             conf = float(box.conf[0])
+            class_id = int(box.cls[0])
             x1, y1, x2, y2 = map(int, box.xyxy[0].cpu().numpy())
 
-            print(f"  敌人 {i+1}:")
+            class_name = class_names[class_id] if class_id < len(class_names) else f"class_{class_id}"
+
+            print(f"  {class_name} {i+1}:")
             print(f"    置信度: {conf:.2%}")
             print(f"    位置: ({x1}, {y1}) -> ({x2}, {y2})")
             print(f"    尺寸: {x2-x1} x {y2-y1}")

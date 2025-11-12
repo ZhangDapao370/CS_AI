@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 
-def convert_labelme_to_yolo(json_dir, output_dir, class_names=['enemy']):
+def convert_labelme_to_yolo(json_dir, output_dir, class_names=['enemy', 'teammate']):
     """
     转换labelme JSON标注为YOLO txt格式
 
@@ -31,6 +31,7 @@ def convert_labelme_to_yolo(json_dir, output_dir, class_names=['enemy']):
     print("=" * 60)
     print(f"输入目录: {json_dir}")
     print(f"输出目录: {output_dir}")
+    print(f"类别: {class_names}")
     print(f"找到 {len(json_files)} 个JSON文件\n")
 
     converted = 0

@@ -131,33 +131,46 @@ class RealtimeDetector:
         if len(boxes) == 0:
             return frame
 
+        # 定义类别颜色（BGR格式）
+        class_colors = {
+            0: (0, 0, 255),      # enemy - 红色
+            1: (0, 255, 0),      # teammate - 绿色
+        }
+
+        class_names = ['enemy', 'teammate']
+
         # 绘制每个检测框
         for box in boxes:
             # 获取坐标
             x1, y1, x2, y2 = map(int, box.xyxy[0].cpu().numpy())
 
-            # 获取置信度
+            # 获取置信度和类别
             confidence = float(box.conf[0])
+            class_id = int(box.cls[0])
 
             # 过滤低置信度
             if confidence < self.confidence_threshold:
                 continue
 
-            # 绘制边界框（红色）
-            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 255), 3)
+            # 获取类别信息
+            class_name = class_names[class_id] if class_id < len(class_names) else f"class_{class_id}"
+            color = class_colors.get(class_id, (255, 255, 255))  # 默认白色
+
+            # 绘制边界框
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, 3)
 
             # 绘制标签
             if self.show_confidence:
-                label = f"enemy {confidence:.2f}"
+                label = f"{class_name} {confidence:.2f}"
             else:
-                label = "enemy"
+                label = class_name
 
             # 标签背景
             label_size, _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
             cv2.rectangle(frame,
                         (x1, y1 - label_size[1] - 10),
                         (x1 + label_size[0] + 10, y1),
-                        (0, 0, 255), -1)
+                        color, -1)
 
             # 标签文字
             cv2.putText(frame, label,
