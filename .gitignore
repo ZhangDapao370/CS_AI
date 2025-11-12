@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+CSAI/
+
+# 数据文件(不上传采集的数据和训练的模型)
+data/raw_screenshots/
+data/labeled/
+data/active_learning/
+data/models/
+data/dataset/
+demo_results/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+
+# 临时文件
+*.tmp
+*.bak
